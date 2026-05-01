@@ -1,7 +1,7 @@
 # M1 — Chatbot + Working Memory + Episodic Memory
  
 **Phase:** 1 — Chatbot with Memory  
-**Tag:** `v0.1.0-alpha`  
+**Tag:** `v0.1.0`  
 **Status:** ✅ Complete
  
 ---
