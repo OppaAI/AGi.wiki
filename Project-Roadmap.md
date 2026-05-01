@@ -8,6 +8,7 @@
 |---|---|---|
 | M1 | Chatbot + Working Memory (WMC) + Episodic Memory (EMC) | ✅ Complete |
 | M1.5 | Memory bridges + Agentic tool validation | 🟢 In Progress |
+| M1.6 | EEE — Emergency and Exception Event module (HRS) | ⬜ Planned |
 | M1.X | Side Quests — Voice, Messaging, Web UI | ⬜ Planned |
 | M2a | EMC maturity — forgetting + importance scoring | ⬜ Planned |
 | M2b | Semantic Memory (SMC) basics — distillation + structure | ⬜ Planned |
@@ -55,6 +56,16 @@
 - [ ] WMC unit tests — dual-guard eviction logic
 - [ ] EMC unit tests — RRF recall correctness with known episodes
 - [ ] Manual integration test suite — document pass criteria for M2a entry
+---
+ 
+### M1.6 — EEE — Emergency and Exception Event module
+**Goal:** Structured event logging across all CNS cortices — replaces raw logger handles.
+
+- [ ] EEE module in HRS — severity-tiered structured event records
+- [ ] Persistent event log — written to disk, queryable
+- [ ] Drop-in replacement for logger handle passed to CNC, MCC, WMC, EMC, MSB
+- [ ] Ring buffer of recent events — feeds Web UI monitoring panel (M1.X-d)
+- [ ] Emergency handling — graceful degradation and shutdown triggers on critical events 
 ---
  
 ### M1.X — Side Quests
