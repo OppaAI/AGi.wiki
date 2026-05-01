@@ -132,6 +132,7 @@ Five issues resolved before tagging M1:
 - EMC encoding cycle draining cleanly (0 binding, 0 staged) ✅
 - WMC dual-guard eviction firing correctly at capacity ✅
 - ROS2 pipeline end-to-end stable ✅
+  
 **Known limitation:**
 - LLM occasionally confabulates specific values (e.g. exact codes, numbers) when the correct episode is not ranked highly enough by RRF to enter the context window. Addressed in M1.5 via user profile store and anti-hallucination grounding instruction.
 ---
