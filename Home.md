@@ -13,7 +13,7 @@ AuRoRA is a ground robot powered by on-device AI with no cloud dependency. The c
 | Page | Description |
 |---|---|
 | [[Architecture Overview]] | Cognitive layer diagram, data flow, component reference, thread model |
-| [[Milestone Roadmap]] | M1 through M16 — memory, voice, multimodal, autonomy, deep learning |
+| [[Project Roadmap]] | M1 through M16 — memory, voice, multimodal, autonomy, deep learning |
 | [[Boot Sequence]] | How to start GRACE, terminal layout, crash recovery, common issues |
  
 ---
