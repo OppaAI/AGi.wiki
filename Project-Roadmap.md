@@ -8,7 +8,7 @@
 |---|---|---|
 | M1 | Chatbot + Working Memory (WMC) + Episodic Memory (EMC) | ✅ Complete |
 | M1.5 | Memory bridges + Agentic tool validation | 🟢 In Progress |
-| M1.6 | EEE — Emergency and Exception Event module (HRS) | ⬜ Planned |
+| M1.6 | Config refactor + BioLogic Clock (SCN) | ⬜ Planned |
 | M1.X | Side Quests — Voice, Messaging, Web UI | ⬜ Planned |
 | M2a | EMC maturity — forgetting + importance scoring | ⬜ Planned |
 | M2b | Semantic Memory (SMC) basics — distillation + structure | ⬜ Planned |
@@ -58,14 +58,24 @@
 - [ ] Manual integration test suite — document pass criteria for M2a entry
 ---
  
-### M1.6 — EEE — Emergency and Exception Event module
-**Goal:** Structured event logging across all CNS cortices — replaces raw logger handles.
-
-- [ ] EEE module in HRS — severity-tiered structured event records
-- [ ] Persistent event log — written to disk, queryable
-- [ ] Drop-in replacement for logger handle passed to CNC, MCC, WMC, EMC, MSB
-- [ ] Ring buffer of recent events — feeds Web UI monitoring panel (M1.X-d)
-- [ ] Emergency handling — graceful degradation and shutdown triggers on critical events 
+### M1.6 — Config Refactor + BioLogic Clock
+**Goal:** Clean separation of all tuneable parameters into YAML. Grace has a shared sense of time across the whole system.
+ 
+#### Config Refactor
+- [ ] Intrinsic parameters YAML — internal cognitive constants (`RECALL_DEPTH`, `CORTICAL_CAPACITY`, `RELEVANCE_THRESHOLD`, Miller's Law slots, etc.)
+- [ ] Extrinsic parameters YAML — hardware and environment settings (LLM endpoint, ROS domain, device paths, ports)
+- [ ] Persona YAML — Grace's name, personality traits, system prompt fragments, tone modifiers
+- [ ] LLM parameters YAML — model name, temperature, max tokens, top_p, stop sequences, stream flag
+- [ ] All hardcoded values across CNC, MCC, WMC, EMC, MSB migrated to YAML loaders
+- [ ] Hot-reload support — parameter changes apply without full restart where safe
+#### BioLogic Clock (SCN — lives in HRS)
+- [ ] `scn.py` in HRS — lightweight biological time daemon
+- [ ] Publish `/cns/chrono_state`: unix time, uptime, circadian phase (dawn / active / wind_down / sleep / dream), day progress, fatigue factor, seconds_since_human_contact, next scheduled event
+- [ ] Write `/tmp/bio_clock.json` for non-ROS readers (Web UI, agentic tools)
+- [ ] Replace all internal ad-hoc timers and sleep loops — whole system shares one time source
+- [ ] Circadian phase feeds MCC — modulates Grace's response length and tone (wind_down = shorter, more reflective)
+- [ ] Drives 11pm daily reflection and weekly deep sweep trigger timing (M2a)
+- [ ] Persists `last_uptime`, `energy_level` across reboots
 ---
  
 ### M1.X — Side Quests
@@ -79,11 +89,13 @@
 #### M1.X-b — ASR
 - [ ] FasterWhisper on-device speech to text
 - [ ] Microphone input pipeline into CNC
-- [ ] VAD (voice activity detection) to gate transcription
+- [ ] Silero VAD to gate transcription — replaces always-on mic
+- [ ] Optional wake word trigger (OpenWakeWord or Porcupine)
 #### M1.X-c — Messaging
 - [ ] Telegram integration — bot API, proven from previous projects
 - [ ] Discord integration — bot API
 - [ ] Gmail integration — send + receive
+- [ ] Unified `BridgeMessage` JSON standard for ROS2 adapters — adding new platforms takes hours not weeks
 - [ ] Unified messaging interface into CNC neural input
 #### M1.X-d — Web UI + TTS Web
 - [ ] Sophisticated monitoring web UI — cognitive state, memory panels, inner monologue, controls
@@ -102,11 +114,11 @@
     - Dimension 3 — content signals (length, questions, named entities, significance markers)
 - [ ] Ebbinghaus forgetting curve: `R = e^(−t/S)`, S set by importance score, +1 on each recall
 - [ ] Duplicate/similarity clustering — cosine > 0.85 = merge candidates
-- [ ] Daily reflection (11pm) — fast sweep:
+- [ ] Daily reflection (11pm via SCN) — fast sweep:
     - Calculate R for all episodes
     - Cluster and merge duplicates → distil to SMC
     - Delete low importance + high decay episodes
-- [ ] Weekly assessment (Sunday) — deep sweep via Cosmos:
+- [ ] Weekly assessment (Sunday via SCN) — deep sweep via Cosmos:
     - Full importance scoring across all EMC
     - Resolve pending conflicts
     - Generate memory health report for OppaAI review
@@ -135,7 +147,7 @@
 - [ ] SMC anchors EMC importance scoring (personal facts never decay)
 - [ ] SMC fact decay — do facts ever expire? policy decision
 - [ ] Cross-layer search — query spans WMC + EMC + SMC simultaneously
-- [ ] Dynamic WMC capacity via HRS reading VCS vitals
+- [ ] Dynamic WMC capacity — linked to EEE/VCS vitality signals (Phase 2)
 - [ ] Fine-tuned Qwen3 0.6B memory gating classifier if embeddinggemma insufficient
 ---
  
@@ -148,7 +160,43 @@
 - [ ] PMC + SMC interaction design
 ---
  
-## Phase 2 — Voice
+## Phase 2 — Physiology & Nervous System
+ 
+> **Why after memory:** EEE and VCS are full systems, not side quests. Building them after M2/M3 means the cognitive substrate is stable enough to genuinely benefit from health signals — VCS vitality feeds WMC capacity, SCN phase feeds reflection timing. The BioLogic Clock (SCN) ships early in M1.6 as a lightweight stub; EEE and VCS wait until they can be built properly.
+ 
+| Milestone | Description | Status |
+|---|---|---|
+| P2-M1 | EEE — Emergency & Exception Event (Amygdala) | ⬜ Planned |
+| P2-M2 | VCS — Vital Circulatory System (Autonomic Nervous System) | ⬜ Planned |
+ 
+### P2-M1 — EEE — Emergency & Exception Event
+**Goal:** Grace can feel pain, urgency, and danger. Structured events replace raw logging everywhere.
+ 
+- [ ] `eee.py` in HRS — severity-tiered structured event records: INFO, WARN, CRIT, EMER
+- [ ] Drop-in replacement for all raw logger handles across CNC, MCC, WMC, EMC, MSB
+- [ ] Cognitive interrupt — EMER events force an Emergency PMT into WMC so the LLM acknowledges the condition
+- [ ] Persistent event log — written to disk, queryable, ring buffer of last 50 events for Web UI
+- [ ] Graceful degradation — CRIT events trigger defined fallback behaviours per module
+- [ ] Emergency shutdown — EMER events initiate WAL checkpoint and memory sync before halt
+- [ ] EEE → Messaging bridge — CRIT/EMER events push Telegram alerts immediately
+### P2-M2 — VCS — Vital Circulatory System
+**Goal:** Grace monitors her own body — power, thermals, and hardware health.
+ 
+- [ ] `vcs.py` — parse `tegrastats` at 1 Hz: CPU load, GPU load, RAM, NVMe temp, SoC temp
+- [ ] INA219 battery monitor — voltage, current, brownout prediction
+- [ ] Publish `/vcs/health` ROS2 topic with structured vitals
+- [ ] 60-second ring buffer of VCS samples — feeds Web UI dashboard and LCD ECG display
+- [ ] VCS → EEE — auto-trigger EEE events when thresholds breach (RAM > 90%, temp > 80°C, battery < 20%)
+- [ ] VCS → Dynamic WMC — `vitality_index` shrinks available PMT slots when Grace is overloaded or overheating
+- [ ] Active thermal management — GPIO fan control
+- [ ] WS2812B RGB LED ring or SSD1306 OLED — physical heartbeat display and status colours (Thinking, Listening, EEE Error)
+- [ ] Disable desktop GUI (`gnome-shell`) and unused camera carveouts in JetPack — free ~1.5GB RAM for LLM headroom
+- [ ] Motor watchdog — hardware/software heartbeat; if Jetson hangs, motors auto-stop
+- [ ] Apoptosis Level 1 (Play Dead) — EEE severs motor relays on stall / flip / E-Stop
+- [ ] Apoptosis Level 2 (Cryogenic Sleep) — EEE triggers graceful OS shutdown + WAL checkpoint before battery death or thermal cutoff
+---
+ 
+## Phase 3 — Voice
  
 | Milestone | Description | Status |
 |---|---|---|
@@ -163,7 +211,7 @@
  
 ---
  
-## Phase 3 — Multimodal + Knowledge
+## Phase 4 — Multimodal + Knowledge
  
 | Milestone | Description | Status |
 |---|---|---|
@@ -193,42 +241,61 @@
  
 ---
  
-## Phase 4 — Hardware + Autonomy
+## Phase 5 — Hardware + Autonomy
  
 | Milestone | Description | Status |
 |---|---|---|
-| M11 | Motors + LiDAR + OAK-D integration | ⬜ Planned |
+| M11 | Motors + LiDAR + OAK-D + SIG integration | ⬜ Planned |
 | M12 | Navigation + SLAM | ⬜ Planned |
 | M13 | Agentic mission execution | ⬜ Planned |
  
-### M11 — Motors + Sensors
-- [ ] LiDAR → text description → visuospatial PMT
+### M11 — Motors + Sensors + SIG
+*SIG (Sensory Integration Gateway) is the thalamus — the single switchboard between raw hardware and the cognitive system. Architecture is defined here when hardware is physically present and wired.*
+ 
+- [ ] `sig.py` — single ROS2 aggregation node: normalize, filter, and route all sensor data
+- [ ] SIG publishes `/sensory/environment`, `/sensory/gps`, `/sensory/motion`
+- [ ] GPS NMEA parser — L76K serial → SIG → EMC geo-tagging; geo-fence alerts via EEE
+- [ ] Waveshare env sensor — I2C: temp, humidity, air quality, gyro → SIG; dangerous VOC triggers EMER_EEE; tilt/flip detection triggers EMER_EEE → motor kill
+- [ ] SIG → EMC — every episode gets `environmental_snapshot` (temp, humidity, GPS, air quality) for richer contextual recall
+- [ ] SIG → Agentic Tools — local sensor data grounds weather tool output (microclimate vs forecast)
+- [ ] LiDAR → text scene description → visuospatial PMT
 - [ ] OAK-D depth + object detection integration
 - [ ] Sensor fusion into episodic buffer
+- [ ] VCS watchdog — if LiDAR USB drops, attempt restart 3×, then WARN_EEE
+- [ ] Motor driver — ROS2 `cmd_vel` to serial translation for UGV Beast
 ### M12 — Navigation + SLAM
 - [ ] Nav2 + Isaac ROS
-- [ ] Spatial memory in SMC — home layout, familiar routes
+- [ ] Spatial memory in SMC — home layout, familiar routes, park trail map
 ### M13 — Agentic Mission Execution
 - [ ] Mission planning via PMC skills
 - [ ] Igniter node for ordered startup and health checks
 ---
  
-## Phase 5 — Deep Learning
+## Phase 6 — Deep Learning
  
 | Milestone | Description | Status |
 |---|---|---|
-| M14 | Graph-RAG — SMC as knowledge graph | ⬜ Planned |
-| M15 | LoRA fine-tuning — permanent learning | ⬜ Planned |
-| M16 | Test-time training — self-evolution | ⬜ Planned |
+| M14 | Lockdown — Data protection and remote wipe | ⬜ Planned |
+| M15 | Graph-RAG — SMC as knowledge graph | ⬜ Planned |
+| M16 | LoRA fine-tuning — permanent learning | ⬜ Planned |
+| M17 | Test-time training — self-evolution | ⬜ Planned |
  
-### M14 — Graph-RAG
+### M14 — Lockdown — Data Protection
+*Placed here because Phase 6 is when personal documents, long-term memories, and ingested knowledge exist at scale — making a stolen device worth protecting.*
+ 
+- [ ] LUKS disk encryption on 1TB NVMe — protects EMC, SMC, ingested documents
+- [ ] Signed remote wipe command via Telegram `/lockdown` — deletes LUKS key, overwrites EMC WAL headers, clears SMC keys
+- [ ] Dead-man's switch — no AIVA contact for 24h → escalate to CRIT_EEE, await instruction
+- [ ] Brick mode flag for theft recovery — display "RETURN TO OWNER" on LCD/OLED
+- [ ] All lockdown events logged as EEE entries with full audit trail
+### M15 — Graph-RAG
 - [ ] SMC as full knowledge graph — entities + relationships
 - [ ] Tree-based hierarchical search (HAT) for large SMC
 - [ ] Multiple search strategies combined
-### M15 — LoRA Fine-tuning
+### M16 — LoRA Fine-tuning
 - [ ] Bake frequently accessed SMC knowledge into Cosmos weights
 - [ ] GRACE learns permanently, not just retrieves
-### M16 — Test-Time Training
+### M17 — Test-Time Training
 - [ ] Adapt Cosmos weights during inference from new context
 - [ ] Self-evolution milestone
 ---
@@ -238,6 +305,9 @@
 | Phase | Capability | Milestone |
 |---|---|---|
 | Phase 1 — Memory | "I can remember" | M1 WMC + EMC |
-| Phase 2 — Salience | "I know what matters" | M2a EMC maturity |
-| Phase 3 — Cognition | "I have inner state" | M2b SMC + reflection |
-| Phase 4 — Consciousness | "I continuously exist" | M5+ global workspace |
+| Phase 2 — Physiology | "I can feel and know the time" | EEE + VCS |
+| Phase 3 — Salience | "I know what matters" | M2a EMC maturity |
+| Phase 4 — Cognition | "I have inner state" | M2b SMC + reflection |
+| Phase 5 — Body | "I have senses and can move" | M11 SIG + Motors |
+| Phase 6 — Consciousness | "I continuously exist" | M15+ global workspace |
+ 
