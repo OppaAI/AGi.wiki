@@ -1,7 +1,5 @@
 # AGi — Project Roadmap
  
----
- 
 ## Phase 1 — Chatbot with Memory
  
 | Milestone | Description | Status |
@@ -17,7 +15,7 @@
  
 ---
  
-### M1 — Chatbot + WMC + EMC
+## M1 — Chatbot + WMC + EMC
 **Goal:** Grace can remember across sessions.
  
 - [x] PMT lifecycle with hybrid chunk/slot eviction (Miller's Law 7±2)
@@ -33,10 +31,10 @@
 - [x] Trivial PMT length filter at WMC→EMC eviction boundary (`mcc.py`)
 ---
  
-### M1.5 — Memory Bridges + Agentic Tool Validation
+## M1.5 — Memory Bridges + Agentic Tool Validation
 **Goal:** Close the gaps M2a assumes exist. Validate agentic pipeline before M2a depends on it.
  
-#### Memory Bridges
+### Memory Bridges
 - [ ] Anchor vector PMT filtering via embeddinggemma — semantic trivial PMT discard at eviction boundary (replaces M1 length filter)
 - [ ] Session-end WMC flush to EMC on shutdown — gated on content length threshold
 - [ ] Basic user profile store — personal facts always injected into context (lightweight SMC precursor)
@@ -45,30 +43,35 @@
 - [ ] Episodic scaffold — `EpisodicScaffold` class in `emc.py` owning RECALL_RESERVE trimming and chronological sequencing before context injection
 - [ ] Chunk budget enforcement — `ChunkEstimator` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY`
 - [ ] Tokenizer-accurate chunk counting — `ChunkEstimator` loads real model tokenizer; graceful fallback to char-division if unavailable
-#### Agentic Tools
+- [ ] `NeuralTextInput` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources
+- [ ] Multi-user identity — replace hardcoded `"user"` speaker literal with `user_id` from `NeuralTextInput` schema
+- [ ] `pack_vector` and `normalize_vector` migration from `msb.py` to `hrs.py` — shared vector math available to all cortices
+- [ ] Busy queue — buffer incoming CNC inputs during active processing rather than dropping them
+### Agentic Tools
 - [ ] Weather current + forecast — MSC GeoMet (Environment and Climate Change Canada, no API key)
 - [ ] Weather history — MSC GeoMet historical data
 - [ ] Moon phase + moonrise/moonset — `ephem` local calculation (on-device, no API, no network dependency)
 - [ ] Aurora forecast — NOAA SWPC Kp index (`services.swpc.noaa.gov`, free, no key)
 - [ ] Verify tool results flow correctly through MCC memory pipeline
 - [ ] Validate tool call latency on Jetson Orin Nano
-#### Stability
+### Stability
 - [ ] WMC unit tests — dual-guard eviction logic
 - [ ] EMC unit tests — RRF recall correctness with known episodes
 - [ ] Manual integration test suite — document pass criteria for M2a entry
 ---
  
-### M1.6 — Config Refactor + BioLogic Clock
+## M1.6 — Config Refactor + BioLogic Clock
 **Goal:** Clean separation of all tuneable parameters into YAML. Grace has a shared sense of time across the whole system.
  
-#### Config Refactor
+### Config Refactor
 - [ ] Intrinsic parameters YAML — internal cognitive constants (`RECALL_DEPTH`, `CORTICAL_CAPACITY`, `RELEVANCE_THRESHOLD`, Miller's Law slots, etc.)
 - [ ] Extrinsic parameters YAML — hardware and environment settings (LLM endpoint, ROS domain, device paths, ports)
 - [ ] Persona YAML — Grace's name, personality traits, system prompt fragments, tone modifiers
 - [ ] LLM parameters YAML — model name, temperature, max tokens, top_p, stop sequences, stream flag
 - [ ] All hardcoded values across CNC, MCC, WMC, EMC, MSB migrated to YAML loaders
 - [ ] Hot-reload support — parameter changes apply without full restart where safe
-#### BioLogic Clock (SCN — lives in HRS)
+- [ ] Engram gateway path construction moved from `mcc.py` into HRS entity gateway
+### BioLogic Clock (SCN — lives in HRS)
 - [ ] `scn.py` in HRS — lightweight biological time daemon
 - [ ] Publish `/cns/chrono_state`: unix time, uptime, circadian phase (dawn / active / wind_down / sleep / dream), day progress, fatigue factor, seconds_since_human_contact, next scheduled event
 - [ ] Write `/tmp/bio_clock.json` for non-ROS readers (Web UI, agentic tools)
@@ -78,33 +81,33 @@
 - [ ] Persists `last_uptime`, `energy_level` across reboots
 ---
  
-### M1.X — Side Quests
+## M1.X — Side Quests
 **Goal:** Fun capabilities between memory milestones. No fixed order — pick up when ready. M1.X closes when M2a opens.
  
-#### M1.X-a — TTS Robot
+### M1.X-a — TTS Robot
 - [ ] Evaluate Piper vs Kokoro for on-device CPU streaming quality
 - [ ] Piper CPU streaming on Jetson — proven, lightweight
 - [ ] Kokoro evaluation — newer model, potentially higher quality
 - [ ] Selected TTS engine integrated into Grace's response pipeline
-#### M1.X-b — ASR
+### M1.X-b — ASR
 - [ ] FasterWhisper on-device speech to text
 - [ ] Microphone input pipeline into CNC
 - [ ] Silero VAD to gate transcription — replaces always-on mic
 - [ ] Optional wake word trigger (OpenWakeWord or Porcupine)
-#### M1.X-c — Messaging
+### M1.X-c — Messaging
 - [ ] Telegram integration — bot API, proven from previous projects
 - [ ] Discord integration — bot API
 - [ ] Gmail integration — send + receive
 - [ ] Unified `BridgeMessage` JSON standard for ROS2 adapters — adding new platforms takes hours not weeks
 - [ ] Unified messaging interface into CNC neural input
-#### M1.X-d — Web UI + TTS Web
+### M1.X-d — Web UI + TTS Web
 - [ ] Sophisticated monitoring web UI — cognitive state, memory panels, inner monologue, controls
 - [ ] Real-time memory visualization — WMC occupancy, EMC stats, active recall
 - [ ] Browser TTS audio playback — streams Grace's voice to web client
 - [ ] Robot controls and sensor feeds in UI
 ---
  
-### M2a — EMC Maturity
+## M2a — EMC Maturity
 **Goal:** Grace knows what matters and forgets what doesn't.
  
 - [ ] Decision: keep async embedding per-segment or move to 11pm batch (based on M1 data)
@@ -124,9 +127,15 @@
     - Generate memory health report for OppaAI review
 - [ ] Memory dumps to `~/.aurora/memory_dumps/daily/` and `weekly/`
 - [ ] Evaluate anchor vector PMT filtering accuracy — upgrade to fine-tuned Qwen3 0.6B if insufficient
+- [ ] `_strip_model_artifacts()` in CNC — strip `<think>` blocks and roleplay artifacts from assistant response before MCC registration
+- [ ] Salience gate on assistant response at CNC boundary — discard low-salience turns before `register_memory()`
+- [ ] `staging_id` integrity check after Dream Cycle consolidation
+- [ ] Heartbeat logging during long EMC idle periods
+- [ ] Graceful drain + timeout fallback for sharp-wave ripple trigger during `terminate()`
+- [ ] Watchdog for theta rhythm during dreaming cycle
 ---
  
-### M2b — SMC Basics
+## M2b — SMC Basics
 **Goal:** Grace builds structured knowledge from episodic experience.
  
 - [ ] SMC structure decision — flat key-value vs triples vs graph
@@ -140,7 +149,7 @@
 - [ ] SMC feeds back into WMC context injection via MCC
 ---
  
-### M2c — SMC Maturity
+## M2c — SMC Maturity
 **Goal:** Grace has a structured, anchored, queryable knowledge graph.
  
 - [ ] SMC as knowledge graph — entities + relationships + triples
@@ -151,13 +160,14 @@
 - [ ] Fine-tuned Qwen3 0.6B memory gating classifier if embeddinggemma insufficient
 ---
  
-### M3 — Procedural Memory (PMC)
+## M3 — Procedural Memory (PMC)
 **Goal:** Grace can learn and execute skills.
  
 - [ ] YAML-based skill storage
 - [ ] Skill ingestion pipeline
 - [ ] Sandboxed skill execution
 - [ ] PMC + SMC interaction design
+- [ ] Evaluate vector backend — if EMC+SMC+PMC combined load exceeds SQLite+DiskANN ceiling, swap `EngramComplex` to Qdrant or pgvector. Cortex logic untouched.
 ---
  
 ## Phase 2 — Physiology & Nervous System
@@ -310,4 +320,3 @@
 | Phase 4 — Cognition | "I have inner state" | M2b SMC + reflection |
 | Phase 5 — Body | "I have senses and can move" | M11 SIG + Motors |
 | Phase 6 — Consciousness | "I continuously exist" | M15+ global workspace |
- 
