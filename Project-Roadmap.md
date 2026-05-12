@@ -181,10 +181,10 @@
  
 | Milestone | Description | Status |
 |---|---|---|
-| P2-M1 | EEE — Emergency & Exception Event (Amygdala) | ⬜ Planned |
-| P2-M2 | VCS — Vital Circulatory System (Autonomic Nervous System) | ⬜ Planned |
+| P2-M4 | EEE — Emergency & Exception Event (Amygdala) | ⬜ Planned |
+| P2-M5 | VCS — Vital Circulatory System (Autonomic Nervous System) | ⬜ Planned |
  
-### P2-M1 — EEE — Emergency & Exception Event
+### P2-M4 — EEE — Emergency & Exception Event
 **Goal:** Grace can feel pain, urgency, and danger. Structured events replace raw logging everywhere.
  
 - [ ] `eee.py` in HRS — severity-tiered structured event records: INFO, WARN, CRIT, EMER
@@ -194,7 +194,7 @@
 - [ ] Graceful degradation — CRIT events trigger defined fallback behaviours per module
 - [ ] Emergency shutdown — EMER events initiate WAL checkpoint and memory sync before halt
 - [ ] EEE → Messaging bridge — CRIT/EMER events push Telegram alerts immediately
-### P2-M2 — VCS — Vital Circulatory System
+### P2-M5 — VCS — Vital Circulatory System
 **Goal:** Grace monitors her own body — power, thermals, and hardware health.
  
 - [ ] `vcs.py` — parse `tegrastats` at 1 Hz: CPU load, GPU load, RAM, NVMe temp, SoC temp
