@@ -40,17 +40,26 @@
   salience stub (placeholder for M2a EEE integration)
   weighted composite → immediate EMC write if above threshold
 - [ ] Anchor vector filter — safety net at eviction boundary for any PMTs that slipped through induction scoring
-- [ ] Session-end WMC flush to EMC on shutdown — gated on content length threshold
+- [x] Session-end WMC flush to EMC on shutdown — gated on content length threshold *(temporal patch only — full 5-factor induction scoring path not yet applied at shutdown; M1.5 goal not fully met)*
 - [x] Basic user profile store — personal facts always injected into context (lightweight SMC precursor)
 - [x] Anti-hallucination grounding instruction in GRACE system prompt — only reference injected memories
 - [ ] Recall tuning validation — verify `RECALL_DEPTH`, `RECALL_SURFACE_LIMIT`, `RELEVANCE_THRESHOLD` under real usage
 - [x] Episodic scaffold — `EpisodicScaffold` class in `emc.py` owning RECALL_RESERVE trimming and chronological sequencing before context injection
-- [x] Chunk budget enforcement — `ChunkEstimator` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY`
-- [x] Tokenizer-accurate chunk counting — `ChunkEstimator` loads real model tokenizer; graceful fallback to char-division if unavailable
-- [x] `NeuralTextInput` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources
-- [x] Multi-user identity — replace hardcoded `"user"` speaker literal with `user_id` from `NeuralTextInput` schema
-- [x] `pack_vector` and `normalize_vector` migration from `msb.py` to `hrs.py` — shared vector math available to all cortices
+- [x] Chunk budget enforcement — `ChunkSampler` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY` *(shipped as `ChunkSampler`, not `ChunkEstimator` as originally specced)*
+- [x] Tokenizer-accurate chunk counting — `ChunkSampler` loads real model tokenizer; graceful fallback to char-division if unavailable
+- [x] `NeuralStimulus` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources *(shipped as `NeuralStimulus` with source enum, not `NeuralTextInput` as originally specced)*
+- [x] Multi-user identity — replace hardcoded `"user"` speaker literal with `user_id` from `NeuralStimulus` schema
+- [x] `pack_vector` and `normalize_vector` migration from `msb.py` to `hrs/hru.py` — shared vector math available to all cortices
 - [x] Busy queue — buffer incoming CNC inputs during active processing rather than dropping them
+### Architecture Hardening *(completed alongside M1.5 — not in original goal list)*
+- [x] `IRU` (Identity Recognition Unit) — stateless user recognition loader in SCS; reads `users.yaml`, applies per-user `memory_salience_bias` to `AGi.SCS.EMC.RELEVANCE_THRESHOLD`, exposes `UserProfile` and `UserAccessLevel` to CNC and PPU
+- [x] `UserProfile` dataclass and `UserAccessLevel` enum — typed identity contract shared across whole system; `DEMO_USER` fallback for missing or unrecognized users
+- [x] `PPU` (Personal Progression Unit) — stateless persona loader in SCS; reads `persona.yaml`, assembles session system prompt from persona template + user context (name, location, relational seed), exposes `active_cognition` to CNC
+- [x] Role-based recall scope — `UserAccessLevel.ADMIN` vs `GUEST` governs memory recall scope and permission gating at CNC→MCC boundary
+- [x] `GatewayMap` — frozen dataclass in `hrs/hru.py`; declarative registry of all AuRoRA filesystem paths (`engram_complex`, `user_profiles`, `active_persona`, `aurora_setpoints`, etc.); replaces all ad-hoc path construction across subsystems
+- [x] Crash-safe episodic recovery and encoding-cycle robustness — staging recovery, theta-driven cycle, and drain-on-close patterns formalized as subsystem patterns in EMC
+- [x] Memory observability and reporting pipeline hooks — context and stats publication in CNC; memory state surfaced for external consumers
+- [x] System-wide namespace and terminology hardening — SCS-layer naming consistency, typed interfaces unified across CNC, MCC, WMC, EMC, MSB
 ### Agentic Tools
 - [ ] Weather current + forecast — MSC GeoMet (Environment and Climate Change Canada, no API key)
 - [ ] Weather history — MSC GeoMet historical data
@@ -75,6 +84,14 @@
 - [ ] All hardcoded values across CNC, MCC, WMC, EMC, MSB migrated to YAML loaders
 - [ ] Hot-reload support — parameter changes apply without full restart where safe
 - [ ] Engram gateway path construction moved from `mcc.py` into HRS entity gateway
+### Login / Logout Service
+- [ ] Decide authentication UX — voice command, GUI button/form, ROS2 service call, or face recognition
+- [ ] Add ROS2 service `/scs/session/login (user_id) → (success, message)`
+- [ ] Add ROS2 service `/scs/session/logout () → (success, message)`
+- [ ] Service handler reloads PPU with new `user_id` — replaces current `AGi.ACTIVE_USER` workaround
+- [ ] Optional: session timeout / auto-logout
+- [ ] Optional: multi-factor auth for admin users
+- [ ] Remove M1 single-user stub from CNC — replace with login sequence
 ### BioLogic Clock (SCN — lives in HRS)
 - [ ] `scn.py` in HRS — lightweight biological time daemon
 - [ ] Publish `/cns/chrono_state`: unix time, uptime, circadian phase (dawn / active / wind_down / sleep / dream), day progress, fatigue factor, seconds_since_human_contact, next scheduled event
@@ -83,6 +100,7 @@
 - [ ] Circadian phase feeds MCC — modulates Grace's response length and tone (wind_down = shorter, more reflective)
 - [ ] Drives 11pm daily reflection and weekly deep sweep trigger timing (M2a)
 - [ ] Persists `last_uptime`, `energy_level` across reboots
+- [ ] `wmc.py` — integrate HRS.BLC for biological clock timestamps
 ---
  
 ## M1.X — Side Quests
@@ -107,6 +125,8 @@
 ### M1.X-d — Web UI + TTS Web
 - [ ] Sophisticated monitoring web UI — cognitive state, memory panels, inner monologue, controls
 - [ ] Real-time memory visualization — WMC occupancy, EMC stats, active recall
+- [ ] `cnc.py` — MEMORY_CONTEXT_GATEWAY: WebUI memory context debug stream
+- [ ] `cnc.py` — rosbridge_server WebSocket bridge for browser-based debug stream, memory stats, and teleop interface
 - [ ] Browser TTS audio playback — streams Grace's voice to web client
 - [ ] Robot controls and sensor feeds in UI
 ---
@@ -138,6 +158,19 @@
 - [ ] Heartbeat logging during long EMC idle periods
 - [ ] Graceful drain + timeout fallback for sharp-wave ripple trigger during `terminate()`
 - [ ] Watchdog for theta rhythm during dreaming cycle
+- [ ] `mcc.py` — dynamic EMC capacity adjustment: trim recalled engrams to fit rather than silently overrunning WMC chunk limit
+- [ ] `mcc.py` — WMC/EMC health check with capacity breach warnings
+- [ ] `mcc.py` — session-end consolidation: full 5-factor induction scoring path at shutdown (replaces M1.5 temporal patch)
+- [ ] `emc.py` — date-range filtering on recall interface and buffer entries
+- [ ] `emc.py` — DiskANN ANN index when episodes exceed ~50k (currently exact KNN)
+- [ ] `emc.py` — SMC distillation trigger at 11pm reflection (Dream Cycle)
+- [ ] `hrs.py` — runtime YAML update: allow GRACE to update `[INTRINSIC]` constants at runtime and persist changes back to `aurora.yaml`
+- [ ] `hrs.py` — HRS startup/shutdown lifecycle management
+- [ ] `hrs.py` — recency parameter for identification of most recent event segments in EMC
+- [ ] `hru.py` — decide whether to use database to store user profile instead of YAML
+- [ ] `hrc.py` — HRC takes ownership of manifest hydration lifecycle
+- [ ] `hrc.py` — manifest diff and rollback for safe runtime parameter updates
+- [ ] `msb.py` — expand `schema_meta` fields once storage backend finalized (encoding_engine, vector_dim, robot_id, created_at)
 ---
  
 ## M2b — SMC Basics
@@ -152,6 +185,7 @@
 - [ ] `_pending_conflict` flag in MCC for turn-spanning conflict state
 - [ ] Memory versioning — `valid_from`, `valid_until`, `superseded_by`
 - [ ] SMC feeds back into WMC context injection via MCC
+- [ ] `mcc.py` — add SMC, 11pm reflection trigger
 ---
  
 ## M2c — SMC Maturity
@@ -172,6 +206,12 @@
 - [ ] Skill ingestion pipeline
 - [ ] Sandboxed skill execution
 - [ ] PMC + SMC interaction design
+- [ ] `mcc.py` — add PMC, procedural skill retrieval
+- [ ] `mcc.py` — expand into detailed health check with warnings on capacity breaches, anomalous eviction rates, etc.
+- [ ] `mcc.py` — GUI: expose via ROS2 topic for real-time memory visualisation
+- [ ] `hrc.py` — emotional state initialization
+- [ ] `msb.py` — extend engram complex with SMC and PMC tables
+- [ ] `msb.py` — backend swap evaluation: Qdrant, pgvector — swap here only, cortex cognitive logic untouched
 - [ ] Evaluate vector backend — if EMC+SMC+PMC combined load exceeds SQLite+DiskANN ceiling, swap `EngramComplex` to Qdrant or pgvector. Cortex logic untouched.
 ---
  
