@@ -41,16 +41,16 @@
   weighted composite → immediate EMC write if above threshold
 - [ ] Anchor vector filter — safety net at eviction boundary for any PMTs that slipped through induction scoring
 - [ ] Session-end WMC flush to EMC on shutdown — gated on content length threshold
-- [ ] Basic user profile store — personal facts always injected into context (lightweight SMC precursor)
-- [ ] Anti-hallucination grounding instruction in GRACE system prompt — only reference injected memories
+- [x] Basic user profile store — personal facts always injected into context (lightweight SMC precursor)
+- [x] Anti-hallucination grounding instruction in GRACE system prompt — only reference injected memories
 - [ ] Recall tuning validation — verify `RECALL_DEPTH`, `RECALL_SURFACE_LIMIT`, `RELEVANCE_THRESHOLD` under real usage
 - [ ] Episodic scaffold — `EpisodicScaffold` class in `emc.py` owning RECALL_RESERVE trimming and chronological sequencing before context injection
-- [ ] Chunk budget enforcement — `ChunkEstimator` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY`
-- [ ] Tokenizer-accurate chunk counting — `ChunkEstimator` loads real model tokenizer; graceful fallback to char-division if unavailable
-- [ ] `NeuralTextInput` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources
-- [ ] Multi-user identity — replace hardcoded `"user"` speaker literal with `user_id` from `NeuralTextInput` schema
-- [ ] `pack_vector` and `normalize_vector` migration from `msb.py` to `hrs.py` — shared vector math available to all cortices
-- [ ] Busy queue — buffer incoming CNC inputs during active processing rather than dropping them
+- [x] Chunk budget enforcement — `ChunkEstimator` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY`
+- [x] Tokenizer-accurate chunk counting — `ChunkEstimator` loads real model tokenizer; graceful fallback to char-division if unavailable
+- [x] `NeuralTextInput` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources
+- [x] Multi-user identity — replace hardcoded `"user"` speaker literal with `user_id` from `NeuralTextInput` schema
+- [x] `pack_vector` and `normalize_vector` migration from `msb.py` to `hrs.py` — shared vector math available to all cortices
+- [x] Busy queue — buffer incoming CNC inputs during active processing rather than dropping them
 ### Agentic Tools
 - [ ] Weather current + forecast — MSC GeoMet (Environment and Climate Change Canada, no API key)
 - [ ] Weather history — MSC GeoMet historical data
