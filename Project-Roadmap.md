@@ -44,7 +44,7 @@
 - [x] Basic user profile store — personal facts always injected into context (lightweight SMC precursor)
 - [x] Anti-hallucination grounding instruction in GRACE system prompt — only reference injected memories
 - [ ] Recall tuning validation — verify `RECALL_DEPTH`, `RECALL_SURFACE_LIMIT`, `RELEVANCE_THRESHOLD` under real usage
-- [ ] Episodic scaffold — `EpisodicScaffold` class in `emc.py` owning RECALL_RESERVE trimming and chronological sequencing before context injection
+- [x] Episodic scaffold — `EpisodicScaffold` class in `emc.py` owning RECALL_RESERVE trimming and chronological sequencing before context injection
 - [x] Chunk budget enforcement — `ChunkEstimator` in `msb.py` shared across WMC, EMC, MCC; enforces `RECALL_RESERVE` and `CORTICAL_CAPACITY`
 - [x] Tokenizer-accurate chunk counting — `ChunkEstimator` loads real model tokenizer; graceful fallback to char-division if unavailable
 - [x] `NeuralTextInput` schema in `scs/types.py` — standardize JSON contract across CLI, web, and voice input sources
